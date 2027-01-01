@@ -71,7 +71,9 @@ def call(cfg, body=None):
 def main():
     dry = '--dry-run' in sys.argv
     cfg = json.load(open(os.path.join(HERE, 'local.json'), encoding='utf-8'))
-    want = to_records(read_rows(os.path.expanduser(cfg['file'])))
+    # 每年一個 Numbers 檔；local.json 的 files 列出全部（舊設定只有 file）
+    paths = cfg.get('files') or [cfg['file']]
+    want = to_records([x for f in paths for x in read_rows(os.path.expanduser(f))])
     if not want:
         sys.exit('檔案裡讀不到任何帳目，為避免誤刪已停止。')
     cur = call(cfg)
